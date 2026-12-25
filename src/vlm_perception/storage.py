@@ -29,17 +29,14 @@ def result_to_row(result: TrialResult) -> dict:
 def append_results(results: list[TrialResult], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a") as f:
-        for result in results:
-            f.write(json.dumps(result_to_row(result)) + "\n")
+        f.writelines(json.dumps(result_to_row(r)) + "\n" for r in results)
 
 
 async def async_append_result(
     result: TrialResult, path: Path, lock: asyncio.Lock
 ) -> None:
-    line = json.dumps(result_to_row(result)) + "\n"
     async with lock:
-        with open(path, "a") as f:
-            f.write(line)
+        await asyncio.to_thread(append_results, [result], path)
 
 
 def load_results(path: Path) -> pl.DataFrame:

@@ -40,14 +40,17 @@ def result_to_row(result: ScotomaTrialResult) -> dict:
     }
 
 
+def append_result(result: ScotomaTrialResult, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a") as f:
+        f.write(json.dumps(result_to_row(result)) + "\n")
+
+
 async def async_append_result(
     result: ScotomaTrialResult, path: Path, lock: asyncio.Lock
 ) -> None:
-    line = json.dumps(result_to_row(result)) + "\n"
     async with lock:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "a") as f:
-            f.write(line)
+        await asyncio.to_thread(append_result, result, path)
 
 
 def load_results(path: Path) -> pl.DataFrame:

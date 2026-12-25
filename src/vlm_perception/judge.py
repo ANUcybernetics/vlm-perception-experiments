@@ -37,7 +37,7 @@ from typing import Any
 import anthropic
 import polars as pl
 from anthropic.types import ToolParam
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from vlm_perception.storage import load_results
 
@@ -284,7 +284,7 @@ async def judge_one(
             if block.type == "tool_use" and block.name == "record_judgment":
                 try:
                     record.judgment = Judgment.model_validate(block.input)
-                except Exception as exc:
+                except ValidationError as exc:
                     record.error = f"validation: {exc}"
                 return record
         record.error = "no tool_use block in response"
@@ -299,22 +299,22 @@ async def judge_all(
 ) -> list[JudgeRecord]:
     client = anthropic.AsyncAnthropic()
     semaphore = asyncio.Semaphore(concurrency)
-    tasks = [judge_one(client, r, semaphore) for r in records]
+    async with asyncio.TaskGroup() as group:
+        tasks = [group.create_task(judge_one(client, r, semaphore)) for r in records]
+        if output_path is not None:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            completed: list[JudgeRecord] = []
+            with output_path.open("w") as f:
+                for task in asyncio.as_completed(tasks):
+                    result = await task
+                    completed.append(result)
+                    f.write(json.dumps(result.to_dict()) + "\n")
+                    f.flush()
+                    if len(completed) % 100 == 0:
+                        log.info("judged %d / %d", len(completed), len(records))
+            return completed
 
-    if output_path is not None:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        completed: list[JudgeRecord] = []
-        with output_path.open("w") as f:
-            for coro in asyncio.as_completed(tasks):
-                result = await coro
-                completed.append(result)
-                f.write(json.dumps(result.to_dict()) + "\n")
-                f.flush()
-                if len(completed) % 100 == 0:
-                    log.info("judged %d / %d", len(completed), len(records))
-        return completed
-
-    return await asyncio.gather(*tasks)
+    return [task.result() for task in tasks]
 
 
 def run_judge(

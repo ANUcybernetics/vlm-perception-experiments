@@ -185,7 +185,7 @@ async def _evaluate_async(
                 prompt_id=prompt_id,
                 semaphore=semaphores[provider],
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 (one failed trial mustn't end the run)
             async with counter_lock:
                 completed += 1
                 n_errors += 1
@@ -216,8 +216,9 @@ async def _evaluate_async(
                 f"-> {result.parsed_answer} ({status})"
             )
 
-    tasks = [run_trial(m, pid, prov, ci) for m, pid, prov, _rep, ci in trials]
-    await asyncio.gather(*tasks)
+    async with asyncio.TaskGroup() as group:
+        for m, pid, prov, _rep, ci in trials:
+            group.create_task(run_trial(m, pid, prov, ci))
 
     error_msg = f" ({n_errors} errors)" if n_errors else ""
     typer.echo(
@@ -569,7 +570,7 @@ async def _scotoma_evaluate_async(
                 prompt_id=prompt_id,
                 semaphore=semaphores[provider],
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 (one failed trial mustn't end the run)
             async with counter_lock:
                 completed += 1
                 n_errors += 1
@@ -596,8 +597,9 @@ async def _scotoma_evaluate_async(
                 f"-> {result.raw_transcription} ({bias})"
             )
 
-    tasks = [run_trial(m, pid, prov, ci) for m, pid, prov, ci in trials]
-    await asyncio.gather(*tasks)
+    async with asyncio.TaskGroup() as group:
+        for m, pid, prov, ci in trials:
+            group.create_task(run_trial(m, pid, prov, ci))
 
     error_msg = f" ({n_errors} errors)" if n_errors else ""
     typer.echo(f"\nDone{error_msg}. Results saved to {results_path}")
