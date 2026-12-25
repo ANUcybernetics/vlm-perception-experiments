@@ -193,11 +193,13 @@ def _depth_order_bias(df: pl.DataFrame) -> str:
     lines = [
         "## 2. The crisp-in-front bias",
         "",
-        "Every model tested exhibits a strong bias toward judging the crisp "
-        "circle as being in front, regardless of ground truth. When the crisp "
-        "circle is actually on top (bias-congruent), accuracy is near ceiling; "
-        "when the blurred circle is on top (bias-incongruent), accuracy drops "
-        "dramatically.",
+        (
+            "Every model tested exhibits a strong bias toward judging the crisp "
+            "circle as being in front, regardless of ground truth. When the crisp "
+            "circle is actually on top (bias-congruent), accuracy is near ceiling; "
+            "when the blurred circle is on top (bias-incongruent), accuracy drops "
+            "dramatically."
+        ),
         "",
     ]
 
@@ -252,10 +254,12 @@ def _blur_accuracy_curves(df: pl.DataFrame) -> str:
     lines = [
         "## 3. Accuracy by blur level",
         "",
-        "Accuracy (with 95% Wilson CIs) at each blur level, split by depth "
-        "order. Balanced blur-sweep subset. As blur increases, "
-        "bias-congruent accuracy rises toward ceiling while "
-        "bias-incongruent accuracy falls toward floor.",
+        (
+            "Accuracy (with 95% Wilson CIs) at each blur level, split by depth "
+            "order. Balanced blur-sweep subset. As blur increases, "
+            "bias-congruent accuracy rises toward ceiling while "
+            "bias-incongruent accuracy falls toward floor."
+        ),
         "",
     ]
 
@@ -296,9 +300,11 @@ def _blur_stimulus_response(df: pl.DataFrame) -> str:
     lines = [
         "## 4. Blur stimulus-response",
         "",
-        "Cochran-Armitage test for trend in accuracy across blur levels. "
-        "A significant negative z for bias-incongruent trials confirms that "
-        "the crisp-in-front bias strengthens with blur magnitude.",
+        (
+            "Cochran-Armitage test for trend in accuracy across blur levels. "
+            "A significant negative z for bias-incongruent trials confirms that "
+            "the crisp-in-front bias strengthens with blur magnitude."
+        ),
         "",
     ]
 
@@ -348,9 +354,11 @@ def _blur_x_depth_interaction(df: pl.DataFrame) -> str:
     lines = [
         "## 5. Blur x depth order interaction",
         "",
-        "The crisp-in-front bias is negligible at zero blur and escalates "
-        "with blur magnitude. Odds ratios (crisp-on-top vs blurred-on-top) "
-        "at each blur level quantify this escalation.",
+        (
+            "The crisp-in-front bias is negligible at zero blur and escalates "
+            "with blur magnitude. Odds ratios (crisp-on-top vs blurred-on-top) "
+            "at each blur level quantify this escalation."
+        ),
         "",
     ]
 
@@ -413,12 +421,14 @@ def _zero_blur_baseline(df: pl.DataFrame) -> str:
     lines = [
         "## 6. Zero-blur baseline",
         "",
-        "At blur=0, both circles are crisp and identical except for colour "
-        "--- the task reduces to pure geometric occlusion detection. "
-        "Accuracy above 50% indicates the model can read occlusion from "
-        "edge continuity alone. The depth-order OR at blur=0 serves as a "
-        "manipulation check: values near 1.0 confirm that the "
-        "crisp-in-front bias requires an actual blur difference.",
+        (
+            "At blur=0, both circles are crisp and identical except for colour "
+            "--- the task reduces to pure geometric occlusion detection. "
+            "Accuracy above 50% indicates the model can read occlusion from "
+            "edge continuity alone. The depth-order OR at blur=0 serves as a "
+            "manipulation check: values near 1.0 confirm that the "
+            "crisp-in-front bias requires an actual blur difference."
+        ),
         "",
     ]
 
@@ -475,10 +485,12 @@ def _model_comparison(df: pl.DataFrame) -> str:
     lines = [
         "## 7. Model differences",
         "",
-        "The bias-incongruent condition (blurred on top) is the critical "
-        "test: higher accuracy means the model can resist the "
-        "crisp-in-front bias. Overall accuracy is uninformative because "
-        "the balanced design makes it ~50% when the bias is strong.",
+        (
+            "The bias-incongruent condition (blurred on top) is the critical "
+            "test: higher accuracy means the model can resist the "
+            "crisp-in-front bias. Overall accuracy is uninformative because "
+            "the balanced design makes it ~50% when the bias is strong."
+        ),
         "",
     ]
 
@@ -563,9 +575,11 @@ def _prompt_effects(df: pl.DataFrame) -> str:
     lines = [
         "## 8. Prompt effects",
         "",
-        "Prompt framing produces statistically significant but practically "
-        "modest differences. The effect is larger for bias-incongruent "
-        "trials, where there is more room for variation.",
+        (
+            "Prompt framing produces statistically significant but practically "
+            "modest differences. The effect is larger for bias-incongruent "
+            "trials, where there is more room for variation."
+        ),
         "",
     ]
 
@@ -645,9 +659,11 @@ def _nuisance_variables(df: pl.DataFrame) -> str:
     lines = [
         "## 9. Nuisance variables",
         "",
-        "The experimental design counterbalances spatial position "
-        "(left/right) and colour pair. Both reach statistical significance "
-        "--- expected with n > 23,000 --- but have small effect sizes.",
+        (
+            "The experimental design counterbalances spatial position "
+            "(left/right) and colour pair. Both reach statistical significance "
+            "--- expected with n > 23,000 --- but have small effect sizes."
+        ),
         "",
     ]
 
@@ -797,28 +813,26 @@ def _summary_table(df: pl.DataFrame) -> str:
 
 
 def _statistical_notes() -> str:
-    return "\n".join(
-        [
-            "## Statistical notes",
-            "",
-            "- All p-values are two-sided.",
-            "- Odds ratios: conditional maximum likelihood estimates "
-            "(scipy.stats.contingency.odds_ratio, kind='conditional') "
-            "with exact 95% CIs.",
-            "- Cochran-Armitage trend test: uses blur radius in pixels as "
-            "equally spaced scores (0, 4, 8, 12, 16, 20). The accuracy "
-            "curves in §3 show monotonic trends, confirming that the "
-            "linearity assumption is reasonable here.",
-            "- Cross-blur analyses use the balanced blur-sweep subset "
-            "(4 colour pairs, ≤3 reps/cell at blur=20) to avoid "
-            "over-representing blur=20 from the full factorial.",
-            "- Pairwise model comparisons: Fisher exact tests with "
-            "Holm-Bonferroni correction.",
-            "- Proportion CIs: Wilson score interval.",
-            "- No distributional assumptions beyond those inherent in "
-            "exact tests and large-sample chi-square approximations "
-            "(all cells have n ≥ 22).",
-        ]
+    return (
+        "## Statistical notes\n"
+        "\n"
+        "- All p-values are two-sided.\n"
+        "- Odds ratios: conditional maximum likelihood estimates "
+        "(scipy.stats.contingency.odds_ratio, kind='conditional') "
+        "with exact 95% CIs.\n"
+        "- Cochran-Armitage trend test: uses blur radius in pixels as "
+        "equally spaced scores (0, 4, 8, 12, 16, 20). The accuracy "
+        "curves in §3 show monotonic trends, confirming that the "
+        "linearity assumption is reasonable here.\n"
+        "- Cross-blur analyses use the balanced blur-sweep subset "
+        "(4 colour pairs, ≤3 reps/cell at blur=20) to avoid "
+        "over-representing blur=20 from the full factorial.\n"
+        "- Pairwise model comparisons: Fisher exact tests with "
+        "Holm-Bonferroni correction.\n"
+        "- Proportion CIs: Wilson score interval.\n"
+        "- No distributional assumptions beyond those inherent in "
+        "exact tests and large-sample chi-square approximations "
+        "(all cells have n ≥ 22)."
     )
 
 

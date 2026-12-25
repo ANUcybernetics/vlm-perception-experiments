@@ -78,7 +78,7 @@ def per_model_table(df: pl.DataFrame, label: str) -> None:
             ci = or_result.confidence_interval(confidence_level=0.95)
             or_str = _fmt_or(or_val)
             ci_str = f"[{_fmt_or(ci.low)}, {_fmt_or(ci.high)}]"
-        except Exception as exc:
+        except ValueError as exc:
             or_str = "n/a"
             ci_str = f"({exc})"
 
@@ -116,7 +116,7 @@ def per_blur_pooled(df: pl.DataFrame, label: str) -> None:
             ci = or_result.confidence_interval(confidence_level=0.95)
             or_str = _fmt_or(or_result.statistic)
             ci_str = f"[{_fmt_or(ci.low)}, {_fmt_or(ci.high)}]"
-        except Exception as exc:
+        except ValueError as exc:
             or_str = "n/a"
             ci_str = f"({exc})"
 
