@@ -212,6 +212,29 @@ uv run vlm-perception scotoma diptych \
 The two messages must be the same length (the diptych pairs them
 position-by-position rather than letting one drive the layout).
 
+### Testing it on models
+
+The transcription experiment asks a model what a Scotoma image says and scores
+which stream the answer is closer to. It has 192 conditions: 16 pairs of
+strings, half of them English words and half made-up ones, at six blur fractions
+and both depth orders.
+
+```sh
+uv run vlm-perception scotoma generate
+uv run vlm-perception scotoma evaluate --model claude-sonnet-4-6 \
+  --prompt naive --reps 3 --resume
+# single strings without blur, as a baseline
+uv run vlm-perception scotoma evaluate --model claude-sonnet-4-6 \
+  --legibility --reps 3 --resume
+uv run vlm-perception scotoma analyse
+```
+
+`results/scotoma.jsonl` has the trials for six models. With the blurred stream
+in front, all six leaned towards the blurred text at blur fractions up to 0.04,
+and towards the crisp text at 0.1 (the default for `--blur-fraction`) and 0.14.
+
+### Where the idea comes from
+
 Scotoma is a riff on [Decoy Font](https://mixfont.com) (Eric Lu, 2026), which
 first hid a message from VLMs behind crisp decoy letterforms; its sibling Ghost
 Font does the same trick with motion. Scotoma's twist is to ground the effect in
