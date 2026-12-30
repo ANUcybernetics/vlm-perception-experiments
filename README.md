@@ -30,14 +30,12 @@ export OPENAI_API_KEY="..."
 ### Generate stimuli
 
 ```sh
-uv run vlm-perception generate                # full factorial (120 images, blur=20px)
-uv run vlm-perception generate --blur-sweep   # blur sweep (96 images, 6 blur levels)
+uv run vlm-perception generate                # full factorial
+uv run vlm-perception generate --blur-sweep   # blur sweep
 ```
 
-The full factorial produces 120 images at the default blur radius (20px). The
-blur sweep produces 96 images across 6 blur levels (0, 4, 8, 12, 16, 20px) with
-a reduced set of 4 colour pairs. The 0px level (no blur) is a baseline where
-models have no blur cue.
+The blur sweep's 0px level (no blur) is a baseline where models have no blur
+cue.
 
 ### Run evaluation
 
@@ -57,19 +55,17 @@ uv run vlm-perception evaluate \
   --reps 3
 ```
 
-Use `--blur-sweep` to evaluate the reduced blur radius sweep conditions (96)
-instead of the full factorial (120):
+Use `--blur-sweep` to evaluate the reduced blur radius sweep conditions instead
+of the full factorial:
 
 ```sh
 uv run vlm-perception evaluate --model claude-sonnet-4-6 --reps 3 --blur-sweep
 ```
 
-Available models: `claude-opus-4-6`, `claude-sonnet-4-6`, `claude-haiku-4-5`,
-`gpt-5.4`, `gpt-5.4-mini`, `gpt-5.4-nano`. Use `--limit N` to evaluate only the
-first N conditions. Use `--prompt <id>` to select a prompt variant (default:
-`neutral`). Use `--concurrency N` to set max concurrent requests per provider
-(default: 10). Use `--resume` to skip trials already present in the results
-file, which is useful for recovering from partial runs or errors.
+`uv run vlm-perception evaluate --help` lists the available models, prompts and
+options. Use `--limit N` to evaluate only the first N conditions, and `--resume`
+to skip trials already present in the results file, which is useful for
+recovering from partial runs or errors.
 
 ### Prompt variants
 
@@ -193,12 +189,12 @@ be as long as `real` without its spaces. Text is uppercased and set in
 chosen to echo the circle stimuli and because the core of each letter survives
 blurring.
 
-Key options: `--blur-fraction` (blur radius as a fraction of font size; `0` =
-crisp control), `--offset-fraction` (horizontal separation of the two layers, on
-a shared baseline), `--crisp-on-top` (composite the crisp robot layer in front,
-which is the congruent control), and `--colour-real` / `--colour-robot`. The two
-streams must differ in colour: same-colour glyphs merge into one silhouette with
-no occlusion edge, so there is no cue for anyone.
+The main options are `--blur-fraction` (blur radius as a fraction of font size;
+`0` = crisp control), `--crisp-on-top` (composite the crisp robot layer in
+front, which is the congruent control) and `--colour-real` / `--colour-robot`;
+`--help` lists the rest. The two streams must differ in colour: same-colour
+glyphs merge into one silhouette with no occlusion edge, so there is no cue for
+anyone.
 
 Because the encoding is symmetric, the `diptych` subcommand renders the same two
 messages as a stacked pair of panels that swap who reads what. A human reads the
