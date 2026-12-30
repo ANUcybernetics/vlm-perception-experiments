@@ -36,8 +36,8 @@ uv run vlm-perception generate --blur-sweep   # blur sweep (96 images, 6 blur le
 
 The full factorial produces 120 images at the default blur radius (20px). The
 blur sweep produces 96 images across 6 blur levels (0, 4, 8, 12, 16, 20px) with
-a reduced set of 4 colour pairs. The 0px level (no blur) serves as a baseline
-where models have no blur cue.
+a reduced set of 4 colour pairs. The 0px level (no blur) is a baseline where
+models have no blur cue.
 
 ### Run evaluation
 
@@ -47,7 +47,7 @@ uv run vlm-perception evaluate --model gpt-5.4-mini --reps 3 --prompt minimal
 uv run vlm-perception evaluate --model claude-sonnet-4-6 --reps 3 --prompt thinking
 ```
 
-Multiple models and prompts can be specified in a single run --- they execute
+Multiple models and prompts can be specified in a single run, and they execute
 concurrently via asyncio with per-provider rate limiting:
 
 ```sh
@@ -69,7 +69,7 @@ Available models: `claude-opus-4-6`, `claude-sonnet-4-6`, `claude-haiku-4-5`,
 first N conditions. Use `--prompt <id>` to select a prompt variant (default:
 `neutral`). Use `--concurrency N` to set max concurrent requests per provider
 (default: 10). Use `--resume` to skip trials already present in the results
-file --- useful for recovering from partial runs or errors.
+file, which is useful for recovering from partial runs or errors.
 
 ### Prompt variants
 
@@ -159,8 +159,8 @@ efficiently test the effect of blur strength:
 - **blur radius** (6): 0, 4, 8, 12, 16, 20px
 - **depth order** (2): crisp on top, blurred on top
 - **spatial position** (2): crisp circle on left, crisp circle on right
-- **colour pairs** (4): red/cyan, yellow/blue, green/magenta, cyan/red ---
-  complementary pairs spanning the hue wheel
+- **colour pairs** (4): red/cyan, yellow/blue, green/magenta, cyan/red
+  (complementary pairs spanning the hue wheel)
 
 ### Dependent variable
 
@@ -186,23 +186,24 @@ uv run vlm-perception scotoma render \
 The _real_ stream drives layout: newlines break lines, spaces emit blank cells,
 and every other character consumes one character of the _robot_ stream (its
 newlines are ignored; a robot space leaves the paired real glyph unpartnered,
-preserving robot-stream word boundaries). So `real` and `robot` must have the
-same number of printable characters. Text is uppercased and set in
+preserving robot-stream word boundaries). So `robot`, counting its spaces, must
+be as long as `real` without its spaces. Text is uppercased and set in
 [Jost\*](https://github.com/indestructible-type/Jost) (OFL, vendored under
-`src/vlm_perception/scotoma/fonts/`) --- a geometric, near-circular face chosen
-to echo the circle stimuli and to hold its core under blur.
+`src/vlm_perception/scotoma/fonts/`). Jost is a geometric, near-circular face,
+chosen to echo the circle stimuli and because the core of each letter survives
+blurring.
 
 Key options: `--blur-fraction` (blur radius as a fraction of font size; `0` =
 crisp control), `--offset-fraction` (horizontal separation of the two layers, on
-a shared baseline), `--crisp-on-top` (composite the crisp robot layer in
-front --- the congruent control), and `--colour-real` / `--colour-robot`. The
-two streams must differ in colour: same-colour glyphs merge into one silhouette
-with no occlusion edge, so there is no cue for anyone.
+a shared baseline), `--crisp-on-top` (composite the crisp robot layer in front,
+which is the congruent control), and `--colour-real` / `--colour-robot`. The two
+streams must differ in colour: same-colour glyphs merge into one silhouette with
+no occlusion edge, so there is no cue for anyone.
 
 Because the encoding is symmetric, the `diptych` subcommand renders the same two
-messages as a stacked pair of panels that swap who reads what --- a human reads
-the top message down one panel and the bottom message down the other, while a
-VLM reads them the other way around:
+messages as a stacked pair of panels that swap who reads what. A human reads the
+top message down one panel and the bottom message down the other, while a VLM
+reads them the other way around:
 
 ```sh
 uv run vlm-perception scotoma diptych \
@@ -237,14 +238,14 @@ and towards the crisp text at 0.1 (the default for `--blur-fraction`) and 0.14.
 
 Scotoma is a riff on [Decoy Font](https://mixfont.com) (Eric Lu, 2026), which
 first hid a message from VLMs behind crisp decoy letterforms; its sibling Ghost
-Font does the same trick with motion. Scotoma's twist is to ground the effect in
-a specific depth cue --- occlusion edge blur --- studied in the circle
-experiments above, and to carry _two_ readable messages at once rather than one
-message plus a decoy.
+Font does the same trick with motion. Scotoma grounds the effect in a specific
+depth cue, occlusion edge blur, which the circle experiments above study. It
+also shows _two_ readable messages at once, where Decoy Font has one message
+plus a decoy.
 
 ## Licence
 
-MIT --- see [LICENSE](LICENSE). The vendored Jost\* font is licensed separately
+MIT (see [LICENSE](LICENSE)). The vendored Jost\* font is licensed separately
 under the SIL Open Font License (see
 `src/vlm_perception/scotoma/fonts/OFL.txt`).
 
