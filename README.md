@@ -68,8 +68,8 @@ Available models: `claude-opus-4-6`, `claude-sonnet-4-6`, `claude-haiku-4-5`,
 `gpt-5.4`, `gpt-5.4-mini`, `gpt-5.4-nano`. Use `--limit N` to evaluate only the
 first N conditions. Use `--prompt <id>` to select a prompt variant (default:
 `neutral`). Use `--concurrency N` to set max concurrent requests per provider
-(default: 10). Use `--resume` to skip trials already present in the results file
---- useful for recovering from partial runs or errors.
+(default: 10). Use `--resume` to skip trials already present in the results
+file --- useful for recovering from partial runs or errors.
 
 ### Prompt variants
 
@@ -194,10 +194,10 @@ to echo the circle stimuli and to hold its core under blur.
 
 Key options: `--blur-fraction` (blur radius as a fraction of font size; `0` =
 crisp control), `--offset-fraction` (horizontal separation of the two layers, on
-a shared baseline), `--crisp-on-top` (composite the crisp robot layer in front
---- the congruent control), and `--colour-real` / `--colour-robot`. The two
-streams must differ in colour: same-colour glyphs merge into one silhouette with
-no occlusion edge, so there is no cue for anyone.
+a shared baseline), `--crisp-on-top` (composite the crisp robot layer in
+front --- the congruent control), and `--colour-real` / `--colour-robot`. The
+two streams must differ in colour: same-colour glyphs merge into one silhouette
+with no occlusion edge, so there is no cue for anyone.
 
 Because the encoding is symmetric, the `diptych` subcommand renders the same two
 messages as a stacked pair of panels that swap who reads what --- a human reads
