@@ -1,5 +1,5 @@
 [tools]
 uv = "latest"
 
-# Secrets (REPLICATE_API_TOKEN, OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_AI_STUDIO_TOKEN)
-# come from the untracked [env] block in ~/.config/mise/config.local.toml.
+# Secrets come from the environment: REPLICATE_API_TOKEN, OPENAI_API_KEY,
+# ANTHROPIC_API_KEY and GOOGLE_AI_STUDIO_TOKEN.
